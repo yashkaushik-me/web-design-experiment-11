@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Study Planner</title>
+  <style>
+    body { font-family: sans-serif; max-width: 420px; margin: 30px auto; padding: 0 12px; }
+    li { display: flex; justify-content: space-between; padding: 6px 0; }
+    .done span { text-decoration: line-through; color: gray; }
+    input { padding: 8px; width: 70%; }
+    button { padding: 6px 10px; }
+  </style>
+</head>
+<body>
+  <h1>Study Planner</h1>
+  <form id="f">
+    <input id="t" placeholder="Add a task" maxlength="60">
+    <button>Add</button>
+  </form>
+  <ul id="list"></ul>
+  <p id="count"></p>
+  <script>
+    let tasks = [];
+    try { tasks = JSON.parse(localStorage.getItem("tasks")) || []; } catch {}
+    const list = document.getElementById("list");
+    const input = document.getElementById("t");
+
+    function render() {
+      list.innerHTML = "";
+      tasks.forEach((task, i) => {
+        const li = document.createElement("li");
+        const text = document.createElement("span");
+        const del = document.createElement("button");
+        text.textContent = task.name;   // textContent blocks HTML injection
+        li.className = task.done ? "done" : "";
+        del.textContent = "Delete";
+        text.onclick = () => { task.done = !task.done; render(); };
+        del.onclick = () => { tasks.splice(i, 1); render(); };
+        li.append(text, del);
+        list.append(li);
+      });
+      document.getElementById("count").textContent =
+        tasks.filter(t => !t.done).length + " task(s) pending";
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+    document.getElementById("f").onsubmit = e => {
+      e.preventDefault();
+      const name = input.value.trim();
+      if (name) tasks.push({ name, done: false });
+      input.value = "";
+      render();
+    };
+    render();
+  </script>
+</body>
+</html>
